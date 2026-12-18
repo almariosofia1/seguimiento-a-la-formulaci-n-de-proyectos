@@ -251,6 +251,20 @@ main { padding: 8px 25px 10px; max-width: 1600px; margin: 0 auto; }
 .fx { max-width: 1180px; margin: 0 auto 14px; background: #F1F5F9; border: 1px solid #CBD5E1; padding: 8px; font-family: Nunito, "Segoe UI", system-ui, sans-serif; color: #111; display: grid; gap: 8px; }
 .fx * { font-family: inherit; }
 body.capturando .fx-seg-wrap, body.capturando .fx-sep, body.capturando .btns-ficha { display: none !important; }
+.intro { display: flex; gap: 12px; align-items: flex-start; background: #EAF3FB; border: 1px solid #BBD6EE; border-left: 5px solid #1772C2; border-radius: 6px; padding: 10px 16px; margin: 0 0 12px; }
+.intro p { margin: 0; font-size: 15px; line-height: 1.5; color: #1F2D3A; }
+.intro-ico { flex: none; width: 24px; height: 24px; border-radius: 50%; background: #1772C2; color: #fff; font: italic 700 15px Georgia, serif; display: grid; place-content: center; margin-top: 1px; }
+.sem { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin: 0 4px 0 2px; vertical-align: -1px; } .sem.r { background: #DC3C3D; } .sem.a { background: #E0A100; } .sem.v { background: #0AAC23; }
+#ayuda-dlg { border: 0; border-radius: 10px; padding: 0; width: min(760px, 94vw); max-height: 88vh; overflow: auto; box-shadow: 0 10px 40px rgba(0,0,0,.35); color: #1F2D3A; }
+#ayuda-dlg::backdrop { background: rgba(10,25,45,.55); }
+.ayuda-cab { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 20px; background: #0D3E69; margin: 0; position: sticky; top: 0; }
+.ayuda-cab h2 { margin: 0; color: #fff; font-size: 18px; }
+.ayuda-pie { margin: 12px 20px 0; font-size: 13.5px; color: #475569; }
+.glosario { margin: 8px 20px 20px; display: grid; grid-template-columns: 190px 1fr; gap: 10px 16px; font-size: 14.5px; line-height: 1.45; overflow: auto; }
+.glosario dt { font-weight: 700; color: #0D3E69; } .glosario dd { margin: 0; }
+.ayuda-btn { font-weight: 700; }
+@media (max-width: 640px) { .glosario { grid-template-columns: 1fr; gap: 2px; } .glosario dd { margin-bottom: 10px; } }
+@media print { .intro, #ayuda-dlg, #btn-ayuda { display: none !important; } }
 .fx-barra { max-width: 1180px; margin: 0 auto 8px; display: flex; justify-content: flex-end; }
 .fx-card { background: #fff; border: 1px solid #D5DEE8; padding: 14px 18px; min-width: 0; }
 .fx-cab { display: flex; align-items: center; gap: 20px; padding: 18px 22px; }
@@ -368,15 +382,16 @@ footer { max-width: 1600px; margin: 0 auto; padding: 4px 25px 18px; font-size: 1
   <noscript><div class="error-carga">Este tablero necesita JavaScript. Ábralo en Chrome, Edge o Firefox.</div></noscript>
   <div class="barra-sup">
     <div class="pestanas" role="tablist" aria-label="Páginas del tablero">
-      <button class="pestana" role="tab" id="tab-p1" aria-controls="p1" data-pagina="p1" type="button">1. Resumen</button>
-      <button class="pestana" role="tab" id="tab-p2" aria-controls="p2" data-pagina="p2" type="button">2. Por plan</button>
-      <button class="pestana" role="tab" id="tab-p3" aria-controls="p3" data-pagina="p3" type="button">3. Por modo y entidad</button>
-      <button class="pestana" role="tab" id="tab-p4" aria-controls="p4" data-pagina="p4" type="button">4. Alertas</button>
-      <button class="pestana" role="tab" id="tab-p5" aria-controls="p5" data-pagina="p5" type="button">5. Ficha de proyecto</button>
+      <button class="pestana" role="tab" id="tab-p1" aria-controls="p1" data-pagina="p1" type="button">1. Resumen general</button>
+      <button class="pestana" role="tab" id="tab-p2" aria-controls="p2" data-pagina="p2" type="button">2. Comparar planes</button>
+      <button class="pestana" role="tab" id="tab-p3" aria-controls="p3" data-pagina="p3" type="button">3. Transporte y entidades</button>
+      <button class="pestana" role="tab" id="tab-p4" aria-controls="p4" data-pagina="p4" type="button">4. Avisos</button>
+      <button class="pestana" role="tab" id="tab-p5" aria-controls="p5" data-pagina="p5" type="button">5. Un proyecto</button>
     </div>
     <div class="acciones">
-      <button class="accion" type="button" id="btn-excel" title="Leer un Excel del modelo de datos con información más reciente">Actualizar con Excel…</button>
+      <button class="accion" type="button" id="btn-excel" title="Leer un Excel del modelo de datos con información más reciente">Cargar un Excel nuevo…</button>
       <button class="accion principal" type="button" id="btn-guardar" hidden title="Descargar este tablero con los datos del Excel cargado">Guardar copia con estos datos</button>
+      <button class="accion ayuda-btn" type="button" id="btn-ayuda" title="Explica cada palabra del tablero">? Ayuda</button>
       <button class="accion" type="button" id="btn-imprimir" title="Imprimir o guardar como PDF la página actual">Imprimir</button>
       <input type="file" id="archivo-excel" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
     </div>
@@ -398,63 +413,66 @@ footer { max-width: 1600px; margin: 0 auto; padding: 4px 25px 18px; font-size: 1
 
   <!-- 1. Resumen -->
   <section class="pagina" id="p1" role="tabpanel" aria-labelledby="tab-p1" hidden>
+    <div class="intro" role="note"><span class="intro-ico" aria-hidden="true">i</span><p><b>¿Qué estoy viendo?</b> Aquí está todo en una sola mirada. Un <b>plan</b> es un grupo de proyectos de transporte de una región (carreteras, puertos, aeropuertos…). Mira cuántos proyectos hay, en qué <b>paso</b> va cada uno y cuánta plata se necesita.</p></div>
     <div class="kpis">
-      <div class="kpi"><div class="kpi-valor" id="k-base"></div><div class="kpi-etq">Proyectos en la base</div><div class="kpi-sub" id="k-base-sub"></div></div>
-      <div class="kpi"><div class="kpi-valor" id="k-planes"></div><div class="kpi-etq">Planes entregados</div><div class="kpi-sub" id="k-planes-sub"></div></div>
-      <div class="kpi"><div class="kpi-valor" id="k-seg"></div><div class="kpi-etq">Proyectos en seguimiento</div><div class="kpi-sub" id="k-seg-sub"></div></div>
-      <div class="kpi"><div class="kpi-valor" id="k-ip01"></div><div class="kpi-etq">IP-01 Reconocidos</div><div class="kpi-sub">Nivel 2 o superior</div></div>
-      <div class="kpi"><div class="kpi-valor" id="k-iac"></div><div class="kpi-etq">IP-04 Índice de avance (IAC)</div><div class="kpi-sub">Σ(n − 1) ÷ (6 × N)</div></div>
-      <div class="kpi"><div class="kpi-valor oscuro"><span class="punto" aria-hidden="true"></span><span id="k-amarillas"></span></div><div class="kpi-etq">Alertas amarillas abiertas</div><div class="kpi-sub" id="k-amarillas-sub"></div></div>
+      <div class="kpi"><div class="kpi-valor" id="k-base"></div><div class="kpi-etq">Proyectos en total</div><div class="kpi-sub" id="k-base-sub"></div></div>
+      <div class="kpi"><div class="kpi-valor" id="k-planes"></div><div class="kpi-etq">Planes ya entregados</div><div class="kpi-sub" id="k-planes-sub"></div></div>
+      <div class="kpi"><div class="kpi-valor" id="k-seg"></div><div class="kpi-etq">Proyectos revisados</div><div class="kpi-sub" id="k-seg-sub"></div></div>
+      <div class="kpi"><div class="kpi-valor" id="k-ip01"></div><div class="kpi-etq">Reconocidos por la entidad</div><div class="kpi-sub">De los revisados, los que ya están en el paso 2 o más</div></div>
+      <div class="kpi"><div class="kpi-valor" id="k-iac"></div><div class="kpi-etq">Avance general</div><div class="kpi-sub">0 % = recién entregado · 100 % = diseños terminados</div></div>
+      <div class="kpi"><div class="kpi-valor oscuro"><span class="punto" aria-hidden="true"></span><span id="k-amarillas"></span></div><div class="kpi-etq">Avisos amarillos abiertos</div><div class="kpi-sub" id="k-amarillas-sub"></div></div>
     </div>
     <div class="fila tres">
       <article class="panel">
-        <header><h2>Proyectos por plan</h2><button class="ver-tabla" type="button" data-tabla="planes">Ver tabla</button></header>
+        <header><h2>¿Cuántos proyectos tiene cada plan?</h2><button class="ver-tabla" type="button" data-tabla="planes">Ver los números</button></header>
         <div class="grafico" id="g-planes"></div>
-        <p class="nota">Un registro puede agrupar varios proyectos (muelles, tramos o corredores).</p>
+        <p class="nota">Cada barra cuenta proyectos. Una fila de la lista a veces agrupa varios (por ejemplo, varios muelles).</p>
       </article>
       <article class="panel">
-        <header><h2>Seguimiento por nivel de avance (1 a 7)</h2><button class="ver-tabla" type="button" data-tabla="niveles">Ver tabla</button></header>
+        <header><h2>¿En qué paso va cada proyecto? (0 a 7)</h2><button class="ver-tabla" type="button" data-tabla="niveles">Ver los números</button></header>
         <div class="grafico" id="g-niveles"></div>
         <p class="nota" id="nota-niveles"></p>
       </article>
       <article class="panel">
-        <header><h2>Inversión estimada por plan (billones de COP)</h2><button class="ver-tabla" type="button" data-tabla="inversion">Ver tabla</button></header>
+        <header><h2>¿Cuánta plata se necesita? (billones de pesos)</h2><button class="ver-tabla" type="button" data-tabla="inversion">Ver los números</button></header>
         <div class="grafico" id="g-inversion"></div>
-        <p class="nota">Bases de costo distintas: CAPEX 2024 (Pacífico, Sur de Bolívar) y CAPEX y OPEX 2026–2051 (Sierra Nevada, Catatumbo). Montes de María no publica costo por proyecto: solo uno de sus registros lo trae.</p>
+        <p class="nota">1 billón = un millón de millones de pesos. Cada plan calculó su costo a su manera (con precios de años distintos), así que las barras son una guía, no una comparación exacta. Montes de María no publicó el costo por proyecto.</p>
       </article>
     </div>
   </section>
 
   <!-- 2. Por plan -->
   <section class="pagina" id="p2" role="tabpanel" aria-labelledby="tab-p2" hidden>
+    <div class="intro" role="note"><span class="intro-ico" aria-hidden="true">i</span><p><b>¿Qué estoy viendo?</b> Aquí se comparan los planes uno al lado del otro: cuánto cuestan, si ya se entregaron y cuándo se piensa hacer cada cosa.</p></div>
     <article class="panel" style="margin-bottom:12px">
-      <header><h2 id="t-planes-titulo">Indicadores por plan</h2></header>
+      <header><h2 id="t-planes-titulo">Cómo va cada plan</h2></header>
       <div class="tabla-scroll" id="t-planes"></div>
-      <p class="nota">Los indicadores de avance solo se calculan para los planes entregados y los proyectos con registro en tSeguimiento.</p>
+      <p class="nota">Lo de «reconocidos» y «avance» solo se puede medir en los planes ya entregados y en los proyectos que ya se revisaron.</p>
     </article>
     <div class="fila dos-uno">
       <article class="panel">
-        <header><h2>Registros por horizonte de implementación</h2><button class="ver-tabla" type="button" data-tabla="horizonte">Ver tabla</button></header>
+        <header><h2>¿Cuándo se hace? (a corto, mediano o largo plazo)</h2><button class="ver-tabla" type="button" data-tabla="horizonte">Ver los números</button></header>
         <div class="grafico medio" id="g-horizonte"></div>
       </article>
       <article class="panel">
-        <header><h2>IAC por semestre</h2><button class="ver-tabla" type="button" data-tabla="iac">Ver tabla</button></header>
+        <header><h2>¿Cómo avanza cada plan con el tiempo?</h2><button class="ver-tabla" type="button" data-tabla="iac">Ver los números</button></header>
         <div class="grafico medio" id="g-iac"></div>
-        <p class="nota">Muestra todos los semestres: no le aplica el filtro de semestre.</p>
+        <p class="nota">Muestra todos los periodos: no le afecta el filtro de periodo.</p>
       </article>
     </div>
   </section>
 
   <!-- 3. Por modo y entidad -->
   <section class="pagina" id="p3" role="tabpanel" aria-labelledby="tab-p3" hidden>
+    <div class="intro" role="note"><span class="intro-ico" aria-hidden="true">i</span><p><b>¿Qué estoy viendo?</b> Aquí ves de <b>qué tipo</b> son los proyectos (carretera, río, mar, aire…) y <b>quién</b> debe encargarse de ellos.</p></div>
     <div class="fila mitades">
       <article class="panel">
-        <header><h2>Registros por modo y plan</h2><button class="ver-tabla" type="button" data-tabla="modo">Ver tabla</button></header>
+        <header><h2>¿Qué tipo de transporte es?</h2><button class="ver-tabla" type="button" data-tabla="modo">Ver los números</button></header>
         <div class="grafico alto" id="g-modo"></div>
-        <p class="nota">Barras al 100 %: la etiqueta es el número de registros.</p>
+        <p class="nota">Cada barra completa es 100 %: el número es cuántos hay de cada plan.</p>
       </article>
       <article class="panel">
-        <header><h2>Entidades receptoras con más proyectos</h2></header>
+        <header><h2>¿Quién recibe los proyectos?</h2></header>
         <div class="tabla-scroll" id="t-entidades"></div>
         <p class="nota">IP-01 e IAC aparecen cuando la entidad tiene proyectos con registro de seguimiento. Un proyecto cuenta en cada entidad
           que lo recibe; los nombres de INVÍAS, UPIT, Aerocivil y Ministerio de Transporte se unificaron.</p>
@@ -464,26 +482,28 @@ footer { max-width: 1600px; margin: 0 auto; padding: 4px 25px 18px; font-size: 1
 
   <!-- 4. Alertas -->
   <section class="pagina" id="p4" role="tabpanel" aria-labelledby="tab-p4" hidden>
+    <div class="intro" role="note"><span class="intro-ico" aria-hidden="true">i</span><p><b>¿Qué estoy viendo?</b> Los <b>avisos</b> dicen dónde hay que poner atención, como un semáforo: <span class="sem r"></span><b>rojo</b> = urgente · <span class="sem a"></span><b>amarillo</b> = hay que revisarlo · <span class="sem v"></span><b>verde</b> = buena noticia.</p></div>
     <div class="kpis cuatro">
-      <div class="kpi"><div class="kpi-valor oscuro"><svg class="icono" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="2" width="16" height="16" rx="1.5" fill="#DC3C3D"/></svg><span id="k-rojas"></span></div><div class="kpi-etq">Alertas rojas</div></div>
-      <div class="kpi"><div class="kpi-valor oscuro"><svg class="icono" width="22" height="20" viewBox="0 0 22 20" aria-hidden="true"><path d="M11 1.5 21 18.5H1Z" fill="#E0A100"/></svg><span id="k-amarillas4"></span></div><div class="kpi-etq">Alertas amarillas</div></div>
-      <div class="kpi"><div class="kpi-valor oscuro"><svg class="icono" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.5" fill="#0AAC23"/></svg><span id="k-verdes"></span></div><div class="kpi-etq">Alertas verdes</div></div>
-      <div class="kpi"><div class="kpi-valor" id="k-ig06"></div><div class="kpi-etq">IG-06 Alertas atendidas</div><div class="kpi-sub">Cerradas ÷ generadas</div></div>
+      <div class="kpi"><div class="kpi-valor oscuro"><svg class="icono" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="2" width="16" height="16" rx="1.5" fill="#DC3C3D"/></svg><span id="k-rojas"></span></div><div class="kpi-etq">Avisos rojos · urgente</div></div>
+      <div class="kpi"><div class="kpi-valor oscuro"><svg class="icono" width="22" height="20" viewBox="0 0 22 20" aria-hidden="true"><path d="M11 1.5 21 18.5H1Z" fill="#E0A100"/></svg><span id="k-amarillas4"></span></div><div class="kpi-etq">Avisos amarillos · para revisar</div></div>
+      <div class="kpi"><div class="kpi-valor oscuro"><svg class="icono" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.5" fill="#0AAC23"/></svg><span id="k-verdes"></span></div><div class="kpi-etq">Avisos verdes · buenas noticias</div></div>
+      <div class="kpi"><div class="kpi-valor" id="k-ig06"></div><div class="kpi-etq">Avisos ya resueltos</div><div class="kpi-sub">Cerrados entre todos los que han salido</div></div>
     </div>
     <div class="panel secop">
-      <h2>Consulta en SECOP II y MapaInversiones (tConsultaSECOP)</h2>
+      <h2>¿Ya buscamos los contratos? (SECOP II y MapaInversiones)</h2>
       <div class="dato"><b id="k-secop"></b><span id="k-secop-txt">proyectos por consultar</span></div>
-      <div class="dato"><b id="k-procesos"></b>procesos SECOP encontrados</div>
-      <div class="dato"><b id="k-bpin"></b>códigos BPIN</div>
+      <div class="dato"><b id="k-procesos"></b>contratos encontrados en SECOP</div>
+      <div class="dato"><b id="k-bpin"></b>códigos BPIN (la «cédula» del proyecto)</div>
     </div>
     <article class="panel">
-      <header><h2 id="t-alertas-titulo">Alertas del semestre</h2><span class="nota solo-pantalla" style="margin:0">Clic en un encabezado para ordenar</span></header>
+      <header><h2 id="t-alertas-titulo">Alertas del semestre</h2><span class="nota solo-pantalla" style="margin:0">Toca el título de una columna para ordenar</span></header>
       <div class="tabla-scroll limite" id="t-alertas"></div>
     </article>
   </section>
 
   <!-- 5. Ficha de proyecto (réplica de la ficha de Excel) -->
   <section class="pagina" id="p5" role="tabpanel" aria-labelledby="tab-p5" hidden>
+    <div class="intro" role="note"><span class="intro-ico" aria-hidden="true">i</span><p><b>¿Qué estoy viendo?</b> Escribe en el buscador el nombre o el código de un proyecto y verás su hoja completa: dónde queda, cómo es, para qué sirve y cuánto cuesta. Los botones de arriba la guardan en PDF o Excel.</p></div>
    <div class="fx-barra solo-pantalla"><span id="ft-estado-desc" style="margin-right:12px;font-size:12.5px;color:#475569;align-self:center" role="status"></span><button class="accion" type="button" id="btn-xlsx-ficha" title="Descarga un Excel con los datos de este proyecto" style="margin-right:8px">⬇ Descargar ficha en Excel</button><button class="accion principal" type="button" id="btn-pdf-ficha" title="Abre el cuadro de impresión: elige «Guardar como PDF»">⬇ Descargar ficha en PDF</button></div>
    <div class="fx">
     <div class="fx-card fx-cab"><div class="fx-logo" id="ft-logo"></div><div><div class="fx-plan" id="ft-plan"></div><div class="fx-sub">UPIT - FICHA DE PROYECTO</div></div></div>
@@ -525,6 +545,8 @@ footer { max-width: 1600px; margin: 0 auto; padding: 4px 25px 18px; font-size: 1
   </section>
 </main>
 <footer id="pie"></footer>
+<dialog id="ayuda-dlg" aria-labelledby="ayuda-tit"><form method="dialog" class="ayuda-cab"><h2 id="ayuda-tit">¿Qué significan las palabras?</h2><button class="accion" id="ayuda-cerrar" value="cerrar">Cerrar ✕</button></form>
+<p class="ayuda-pie">Pasa el mouse por encima de cada número grande del resumen para leer qué significa.</p><dl class="glosario"><dt>Plan</dt><dd>Un grupo de proyectos de transporte de una región, por ejemplo Catatumbo o Pacífico.</dd><dt>Proyecto</dt><dd>Una obra o un estudio: una vía, un muelle, un aeropuerto…</dd><dt>Filas en la lista</dt><dd>A veces una fila de la lista agrupa varios proyectos parecidos. Por eso hay más proyectos que filas.</dd><dt>Plan entregado</dt><dd>La UPIT ya le pasó el plan a la entidad que lo debe llevar a cabo.</dd><dt>Los pasos (0 a 7)</dt><dd>Una escalera que dice qué tan avanzado va un proyecto. <b>0</b> todavía sin entregar · <b>1</b> entregado por la UPIT · <b>2</b> la entidad lo reconoce · <b>3</b> ya empezó el trabajo · <b>4</b> prefactibilidad (un primer estudio) · <b>5</b> factibilidad (un estudio más detallado) · <b>6</b> diseños en elaboración · <b>7</b> diseños terminados.</dd><dt>Reconocidos por la entidad</dt><dd>De los proyectos revisados, cuántos ya están en el paso 2 o más. (Se llama IP-01 en el Excel.)</dd><dt>Avance general</dt><dd>Un promedio de qué tan arriba de la escalera están los proyectos: 0 % es el paso 1 y 100 % es el paso 7. (Se llama IAC o IP-04.)</dd><dt>Avisos (alertas)</dt><dd>Señales de que algo merece atención. Rojo: urgente. Amarillo: hay que revisarlo. Verde: buena noticia que falta documentar.</dd><dt>Corto, mediano y largo plazo</dt><dd>Cuándo se piensa hacer: corto 2026–2032, mediano 2032–2040, largo 2040–2051.</dd><dt>Billón y COP</dt><dd>COP son pesos colombianos. Un billón es un millón de millones.</dd><dt>CAPEX y OPEX</dt><dd>CAPEX es la plata para construir. OPEX es la plata para mantener y hacer funcionar.</dd><dt>SECOP II</dt><dd>La página del Estado donde se publican los contratos.</dd><dt>MapaInversiones</dt><dd>La página donde se ve en qué se gasta la plata pública, proyecto por proyecto.</dd><dt>BPIN</dt><dd>El código que identifica a un proyecto de inversión pública, como una cédula.</dd><dt>UPIT</dt><dd>Unidad de Planeación de Infraestructura de Transporte.</dd></dl></dialog>
 <div id="globo" role="tooltip"></div>
 <div id="aviso" role="status" aria-live="polite" hidden></div>
 
@@ -871,7 +893,7 @@ function grafico(id, esp) {
   if (!el) return;
   const comoTabla = estado.tablas.has(id);
   const btn = document.querySelector(`[data-tabla="${id}"]`);
-  if (btn) { btn.textContent = comoTabla ? 'Ver gráfico' : 'Ver tabla'; btn.setAttribute('aria-pressed', comoTabla ? 'true' : 'false'); }
+  if (btn) { btn.textContent = comoTabla ? 'Ver gráfico' : 'Ver los números'; btn.setAttribute('aria-pressed', comoTabla ? 'true' : 'false'); }
   el.classList.toggle('es-tabla', comoTabla);
   if (comoTabla) { tablaDeGrafico(el, esp); return; }
   if (esp.vacio && !esp.filas?.length && !esp.series?.length) { el.replaceChildren(h('div', { class: 'vacio-graf' }, esp.vacio)); return; }
@@ -903,7 +925,7 @@ function columnas(el, esp) {
     const v = f.valor || 0;
     const col = h('div', { class: 'col' },
       h('span', { class: 'col-val' }, esp.formato(v)),
-      h('div', { class: 'col-marca', style: { height: (v / max * 80) + '%', background: esp.color } }));
+      h('div', { class: 'col-marca', style: { height: (v / max * 80) + '%', background: f.color || esp.color } }));
     ayuda(col, { valor: esp.formato(v), etq: f.ayuda || f.nombre });
     plot.append(col);
     ejeX.append(h('span', null, f.nombre));
@@ -1065,10 +1087,13 @@ function renderP1(c) {
   const porPlan = agrupar(c.proyectos, p => p.plan);
   grafico('planes', { tipo: 'barrasH', serie: 'Proyectos en la base', etqCat: 'Plan', formato: v => fmtNum(v), vacio: 'Sin proyectos con los filtros actuales',
     filas: planes.map(pl => ({ nombre: pl.corto, color: pl.color, valor: suma(porPlan.get(pl), p => p.Representa) ?? 0 })) });
-  const porNivel = agrupar(c.seg, x => x.Nivel);
-  grafico('niveles', { tipo: 'columnas', serie: 'Proyectos en seguimiento', etqCat: 'Nivel', color: NAVY, formato: v => fmtNum(v),
-    filas: D.niveles.map(n => ({ nombre: String(n.Nivel), valor: distintos(porNivel.get(n.Nivel) || []), ayuda: `Nivel ${n.Nivel} · ${n.Estado || ''}` })) });
-  poner('nota-niveles', D.niveles.map(n => `${n.Nivel} ${nivelCorto(n.Estado)}`).join(' · ') + `. Semestre ${estado.f.semestre || '—'}.`);
+  const nivelDe = new Map();
+  for (const x of c.seg) if (x.Nivel != null) nivelDe.set(x.ID, Math.max(nivelDe.get(x.ID) || 0, x.Nivel));
+  const porPaso = new Map();
+  for (const p of c.proyectos) { const n = nivelDe.has(p.ID) ? nivelDe.get(p.ID) : (p.LineaBase != null ? p.LineaBase : 0); porPaso.set(n, (porPaso.get(n) || 0) + (p.Representa == null ? 1 : p.Representa)); }
+  grafico('niveles', { tipo: 'columnas', serie: 'Proyectos', etqCat: 'Paso', color: NAVY, formato: v => fmtNum(v),
+    filas: [{ Nivel: 0, Estado: 'Todavía no se entrega' }, ...D.niveles].map(n => ({ nombre: String(n.Nivel), valor: porPaso.get(n.Nivel) || 0, color: n.Nivel === 0 ? '#9AA5B1' : NAVY, ayuda: `Paso ${n.Nivel} · ${n.Estado || ''}` })) });
+  poner('nota-niveles', '0 Sin entregar · ' + D.niveles.map(n => `${n.Nivel} ${nivelCorto(n.Estado)}`).join(' · ') + `. Los entregados que aún no se revisan cuentan en el paso 1. Periodo ${estado.f.semestre || '—'}.`);
   grafico('inversion', { tipo: 'barrasH', serie: 'Inversión estimada (billones de COP)', etqCat: 'Plan', formato: fmtBill, sinDato: 'Sin dato por proyecto',
     vacio: 'Sin proyectos con los filtros actuales',
     filas: planes.map(pl => { const v = suma(porPlan.get(pl), p => p.Costo); return { nombre: pl.corto, color: pl.color, valor: v == null ? null : v / 1e12 }; }) });
@@ -1080,7 +1105,7 @@ function nivelCorto(t) {
 }
 
 function renderP2(c) {
-  poner('t-planes-titulo', `Indicadores por plan · semestre ${estado.f.semestre || '—'}`);
+  poner('t-planes-titulo', `Cómo va cada plan · periodo ${estado.f.semestre || '—'}`);
   const planes = planesDe(c.proyectos);
   const ps = agrupar(c.proyectos, p => p.plan), seg = agrupar(c.seg, x => x.p && x.p.plan), al = agrupar(c.alertas, x => x.p && x.p.plan);
   const filas = planes.map(pl => {
@@ -1088,7 +1113,7 @@ function renderP2(c) {
     return [h('span', null, h('i', { class: 'cuadro', style: { background: pl.color } }), pl.corto), pl.estado, fmtNum(r.base ?? 0), fmtNum(r.registros),
       fmtBill(r.inversion), sinCero(r.conRegistro), fmtPct(r.ip01), fmtPct(r.iac, 1), sinCero(r.abiertas)];
   });
-  $('t-planes').replaceChildren(tabla(['Plan', 'Estado', 'Proyectos', 'Registros', 'Inversión (billones)', 'En seguimiento', 'IP-01 Reconocidos', 'IP-04 IAC', 'Alertas abiertas'],
+  $('t-planes').replaceChildren(tabla(['Plan', '¿Entregado?', 'Proyectos', 'Filas en la lista', 'Plata (billones)', 'Revisados', 'Reconocidos por la entidad', 'Avance general', 'Avisos abiertos'],
     filas.length ? filas : [[h('span', { class: 'sin' }, 'Sin proyectos con los filtros actuales')]], [false, false, true, true, true, true, true, true, true]));
 
   const horiz = D.horizontes.map(x => ({ nombre: x, color: (HORIZONTES[x] || [9, '#9AA5B1'])[1] }));
@@ -1121,7 +1146,7 @@ function renderP3(c) {
     const r = indicadores(x.ps, c.seg.filter(s2 => ids.has(s2.ID)), []);
     return [x.e, fmtNum(x.ps.length), fmtPct(r.ip01), fmtPct(r.iac, 1)];
   });
-  $('t-entidades').replaceChildren(tabla(['Entidad (según la ficha)', 'Registros', 'IP-01', 'IAC'],
+  $('t-entidades').replaceChildren(tabla(['Entidad', 'Proyectos', 'Reconocidos', 'Avance'],
     filas.length ? filas : [[h('span', { class: 'sin' }, 'Sin proyectos con los filtros actuales')]], [false, true, true, true]));
 }
 
@@ -1134,9 +1159,9 @@ function renderP4(c) {
   poner('k-secop-txt', `de ${fmtNum(c.secop.length)} proyectos por consultar`);
   poner('k-procesos', fmtNum(c.secop.filter(x => x.Proceso && x.Proceso !== 'No encontrado').length));
   poner('k-bpin', fmtNum(c.secop.filter(x => x.BPIN && x.BPIN !== 'No encontrado').length));
-  poner('t-alertas-titulo', `Alertas del semestre ${estado.f.semestre || '—'}`);
+  poner('t-alertas-titulo', `Avisos del periodo ${estado.f.semestre || '—'}`);
 
-  const cols = [['ID', 'ID'], ['Proyecto', 'Proyecto'], ['Plan', 'Plan'], ['Color', 'Color'], ['Alerta', 'Alerta'], ['Accion', 'Acción'], ['Estado', 'Estado']];
+  const cols = [['ID', 'ID'], ['Proyecto', 'Proyecto'], ['Plan', 'Plan'], ['Color', 'Color'], ['Alerta', 'Qué pasa'], ['Accion', 'Qué se hace'], ['Estado', 'Estado']];
   const valor = (a, k) => k === 'Color' ? (ALERTAS[a.Color] || [9])[0] : k === 'Plan' ? (a.p ? a.p.plan.orden : 99) : k === 'Proyecto' ? (a.p && a.p.Proyecto) || '' : a[k] || '';
   const { col, dir } = estado.ordenAlertas;
   const filas = [...c.alertas].sort((a, b) => {
@@ -1469,9 +1494,9 @@ function crearFiltros() {
   pintores.length = 0;
   $('filtros').replaceChildren(
     filtroVarios('plan', 'Plan', D.planes.map(p => ({ valor: p.cod, texto: p.corto }))),
-    filtroVarios('modo', 'Modo', D.modos.map(m => ({ valor: m, texto: m }))),
-    filtroVarios('horizonte', 'Horizonte', D.horizontes.map(x => ({ valor: x, texto: x }))),
-    filtroUno('semestre', 'Semestre', [...D.semestres].reverse().map(t => ({ valor: t, texto: t }))),
+    filtroVarios('modo', 'Tipo de transporte', D.modos.map(m => ({ valor: m, texto: m }))),
+    filtroVarios('horizonte', 'Plazo', D.horizontes.map(x => ({ valor: x, texto: x }))),
+    filtroUno('semestre', 'Periodo', [...D.semestres].reverse().map(t => ({ valor: t, texto: t }))),
     h('button', { class: 'quitar', id: 'quitar', type: 'button', hidden: true, onclick: () => {
       Object.assign(estado.f, { plan: null, modo: null, horizonte: null, semestre: D.semestres.at(-1) || null }); cambio(); } }, 'Quitar filtros'));
 }
@@ -1848,6 +1873,13 @@ async function ficha_pdf() {
   btn.disabled = false;
 }
 $('btn-pdf-ficha').addEventListener('click', ficha_pdf);
+{ const dlg = $('ayuda-dlg');
+  $('btn-ayuda').addEventListener('click', () => { try { dlg.showModal(); } catch (e) { dlg.setAttribute('open', ''); } });
+  $('ayuda-cerrar').addEventListener('click', e => { e.preventDefault(); try { dlg.close(); } catch (x) { dlg.removeAttribute('open'); } });
+  dlg.addEventListener('click', e => { if (e.target === dlg) { try { dlg.close(); } catch (x) { dlg.removeAttribute('open'); } } });
+  const AYUDAS = { 'k-base': 'Todos los proyectos de transporte que tenemos anotados, de todos los planes.', 'k-planes': 'Planes que la UPIT ya le pasó a la entidad que los debe ejecutar.', 'k-seg': 'Proyectos a los que ya les buscamos noticias de avance.',
+    'k-ip01': 'De los proyectos revisados, cuántos ya están en el paso 2 o más: la entidad ya los reconoce.', 'k-iac': 'Qué tan arriba de la escalera de 7 pasos van los proyectos, en promedio.', 'k-amarillas': 'Avisos que dicen: hay que revisar este proyecto.' };
+  for (const [id, t] of Object.entries(AYUDAS)) { const e = $(id); const k = e && e.closest('.kpi'); if (k) k.title = t; } }
 $('btn-xlsx-ficha').addEventListener('click', () => {
     const p = D.porId.get(estado.proyecto); if (!p) return;
     const F = D.fichas.get(p.ID);
